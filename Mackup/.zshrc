@@ -7,7 +7,7 @@ alias j="z"
 alias vi="nvim"
 alias cx="codex"
 alias cc="claude"
-alias cw="claude --add-dir ~/workspace"
+cw() { (cd ~/workspace && claude agents --cwd ~/workspace --add-dir ~/workspace "$@") }
 alias gof="onefetch"
 alias glr="git pull --rebase"
 alias myip="ipconfig getifaddr en0"
