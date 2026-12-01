@@ -104,3 +104,9 @@ if [[ $TERM == xterm-kitty ]]; then
     printf '\e[<100u' >/dev/tty
   }
 fi
+
+# AWDL (AirDrop/Continuity) toggle - off reduces Wi-Fi latency spikes; reboot restores
+if [[ $OSTYPE == darwin* ]]; then
+  alias awdloff='sudo ifconfig awdl0 down'
+  alias awdlon='sudo ifconfig awdl0 up'
+fi
