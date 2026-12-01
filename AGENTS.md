@@ -156,7 +156,7 @@ README → Windows. The shell runs in WSL2; WezTerm is the native Windows app in
   https://wezterm.org/config/default-keys.html before taking a new `Ctrl+Shift` key.
 - Links open on `Ctrl+click` only; WezTerm's default opens them on a plain click.
 - Splits keep the directory because `.zshrc` emits OSC 7 when `$WSL_DISTRO_NAME` is set.
-- Not ported from kitty: the `tall` layout and its bias/mirror actions, the nvim scrollback pager.
+- Not ported from kitty: the nvim scrollback pager.
 
 ## Windows scripts
 
