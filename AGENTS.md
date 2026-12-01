@@ -7,6 +7,7 @@ dotfiles/
 ├── Mackup/        # Config files managed by Mackup (actual file contents)
 ├── Bob/           # Bob (macOS translation/OCR app) config export
 ├── raycast/       # Raycast scripts/extensions
+├── macos/         # macOS system-level scripts (LaunchDaemons), installed by hand (not Mackup)
 ├── windows/       # Windows-side scripts, installed by hand (not Mackup)
 └── README.md
 ```
@@ -157,6 +158,17 @@ README → Windows. The shell runs in WSL2; WezTerm is the native Windows app in
 - Links open on `Ctrl+click` only; WezTerm's default opens them on a plain click.
 - Splits keep the directory because `.zshrc` emits OSC 7 when `$WSL_DISTRO_NAME` is set.
 - Not ported from kitty: the nvim scrollback pager.
+
+## macOS scripts
+
+`macos/` holds system-level pieces Mackup cannot sync (they live outside `~` and run as root).
+Each folder has an `install.sh` / `uninstall.sh`; usage is in README → Restore → 11.
+
+- `awdl-auto`: LaunchDaemon (`local.awdl-auto`) that keeps `awdl0` down while `deskflow-core` runs and up
+  otherwise. It state-syncs every second rather than remembering who turned AWDL off, so it overrides any
+  manual `ifconfig awdl0` — there are deliberately no shell aliases for that anymore.
+- `install.sh` copies the script to `/usr/local/bin` (root-owned, since launchd runs it as root), so a change to
+  the repo file takes effect only after `install.sh` is re-run.
 
 ## Windows scripts
 

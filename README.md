@@ -113,6 +113,19 @@ npx -y ccstatusline@latest
 - **Raycast** — import extensions from the `raycast/` folder
 - **Bob** — translation/OCR app (paid build); import `Bob/config.bobconfig` from inside the app
 
+### 11. Deskflow over Wi-Fi — stop cursor stutter
+
+AWDL (the peer-to-peer Wi-Fi behind AirDrop and Continuity) hops channels every few seconds,
+which shows up as 30–80 ms ping spikes and a stuttering Deskflow cursor. `macos/awdl-auto` installs
+a LaunchDaemon that keeps `awdl0` down while `deskflow-core` runs and brings it back up when Deskflow quits.
+
+```sh
+~/dotfiles/macos/awdl-auto/install.sh    # also re-run after editing awdl-auto.sh
+~/dotfiles/macos/awdl-auto/uninstall.sh
+```
+
+Not needed when the Mac is on Ethernet. Every switch is logged to `/var/log/awdl-auto.log`.
+
 ---
 
 ## Windows (WSL2 + WezTerm)
