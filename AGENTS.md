@@ -164,8 +164,9 @@ README → Windows. The shell runs in WSL2; WezTerm is the native Windows app in
 `macos/` holds system-level pieces Mackup cannot sync (they live outside `~` and run as root).
 Each folder has an `install.sh` / `uninstall.sh`; usage is in README → Restore → 11.
 
-- `awdl-auto`: LaunchDaemon (`local.awdl-auto`) that keeps `awdl0` down while `deskflow-core` runs and up
-  otherwise. It state-syncs every second rather than remembering who turned AWDL off, so it overrides any
+- `awdl-auto`: LaunchDaemon (`local.awdl-auto`) that keeps `awdl0` down while Oink (`oink-backend`) runs
+  and up otherwise. Watch `oink-backend`, not `OinkFinderSync`: the Finder extension outlives the app.
+  It state-syncs every second rather than remembering who turned AWDL off, so it overrides any
   manual `ifconfig awdl0` — there are deliberately no shell aliases for that anymore.
 - `install.sh` copies the script to `/usr/local/bin` (root-owned, since launchd runs it as root), so a change to
   the repo file takes effect only after `install.sh` is re-run.
