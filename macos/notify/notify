@@ -1,0 +1,33 @@
+#!/bin/zsh
+# notify [-g source] [-k key] [-q] [-o url-or-file | -r command] <title> [body]
+#   -g  source (bau / liangyu / 周报): Notification Center groups by it
+#   -k  key: a new notification with the same source and key replaces the old one
+#   -q  no sound
+#   -o  on click, open the URL or file with its default app
+#   -r  on click, run the command in a new kitty tab (in ~/workspace, interactive zsh)
+# Keep the body to one line; it is cut at 200 characters. AUTO_NOTIFY_DRY=1 prints instead of sending.
+DIR=${0:A:h}
+APP=$HOME/Applications/AutoFlow.app
+
+usage() { sed -n '2,8p' ${0:A} | sed 's/^# \{0,1\}//' >&2; exit 2 }
+zparseopts -D -F -- g:=o_g k:=o_k q=o_q o:=o_open r:=o_run h=o_h || usage
+(( $#o_h || $# < 1 )) && usage
+(( $#o_open && $#o_run )) && usage
+group=${o_g[2]:-} key=${o_k[2]:-} title=$1 body=${2:-}
+(( ${#body} > 200 )) && body="${body[1,199]}…"
+
+action=()
+(( $#o_open )) && action=(/usr/bin/open ${o_open[2]})
+(( $#o_run )) && action=(/bin/zsh $DIR/kitty-run ${o_run[2]})
+
+json=$(jq -nc --arg t "$title" --arg b "$body" --arg g "$group" --arg k "${key:+$group/$key}" \
+  --argjson s $(( $#o_q ? 0 : 1 )) '{title:$t, body:$b, group:$g, key:$k, sound:($s==1), action:$ARGS.positional}' \
+  --args -- "${action[@]}")
+
+if [[ ${AUTO_NOTIFY_DRY:-} == 1 ]]; then print -r -- $json; exit 0; fi
+if [[ -d $APP ]]; then
+  open -n -g $APP --args $json
+else
+  print -u2 "notify: $APP is missing, run $DIR/install.sh; falling back to osascript (a click opens Script Editor)"
+  osascript -e 'on run a' -e 'display notification (item 2 of a) with title (item 1 of a)' -e 'end run' "$title" "$body"
+fi

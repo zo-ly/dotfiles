@@ -126,6 +126,17 @@ a LaunchDaemon that keeps `awdl0` down while Oink (`oink-backend`) runs and brin
 
 Not needed when the Mac is on Ethernet. Every switch is logged to `/var/log/awdl-auto.log`.
 
+### 12. AutoFlow notifications
+
+`macos/notify` builds `~/Applications/AutoFlow.app` and links `~/.local/bin/notify`, which bau-flow,
+qunli-bot and the weekly-report script use. Needs the Xcode command line tools (`xcode-select --install`),
+kitty, and kitty restarted once after step 4 (for `listen_on`). Allow notifications when macOS asks.
+
+```sh
+~/dotfiles/macos/notify/install.sh    # also re-run after editing app/
+~/dotfiles/macos/notify/uninstall.sh
+```
+
 ---
 
 ## Windows (WSL2 + WezTerm)

@@ -7,7 +7,7 @@ dotfiles/
 ├── Mackup/        # Config files managed by Mackup (actual file contents)
 ├── Bob/           # Bob (macOS translation/OCR app) config export
 ├── raycast/       # Raycast scripts/extensions
-├── macos/         # macOS system-level scripts (LaunchDaemons), installed by hand (not Mackup)
+├── macos/         # macOS pieces installed by hand (not Mackup): LaunchDaemons, the AutoFlow notifier
 ├── windows/       # Windows-side scripts, installed by hand (not Mackup)
 └── README.md
 ```
@@ -161,8 +161,8 @@ README → Windows. The shell runs in WSL2; WezTerm is the native Windows app in
 
 ## macOS scripts
 
-`macos/` holds system-level pieces Mackup cannot sync (they live outside `~` and run as root).
-Each folder has an `install.sh` / `uninstall.sh`; usage is in README → Restore → 11.
+`macos/` holds pieces Mackup cannot sync: system-level ones that run as root, and apps that have to be
+built on each Mac. Each folder has an `install.sh` / `uninstall.sh`; usage is in README → Restore → 11–12.
 
 - `awdl-auto`: LaunchDaemon (`local.awdl-auto`) that keeps `awdl0` down while Oink (`oink-backend`) runs
   and up otherwise. Watch `oink-backend`, not `OinkFinderSync`: the Finder extension outlives the app.
@@ -170,6 +170,27 @@ Each folder has an `install.sh` / `uninstall.sh`; usage is in README → Restore
   manual `ifconfig awdl0` — there are deliberately no shell aliases for that anymore.
 - `install.sh` copies the script to `/usr/local/bin` (root-owned, since launchd runs it as root), so a change to
   the repo file takes effect only after `install.sh` is re-run.
+- `notify`: the notifier shared by my automation tools. Notifications show as **AutoFlow**
+  (`~/Applications/AutoFlow.app`, bundle id `net.zoly.autoflow`, icon from `app/avatar.png`).
+  - Callers, all through `~/.local/bin/notify -g <source>`: `~/codespace/bau-flow` (`bau`),
+    `~/codespace/qunli-bot` (`liangyu`), agent-skills `bau-weekly/scripts/monday.sh` (`周报`). Each falls back
+    to osascript when `notify` is missing. Change `notify`'s options in all three; restart liangyu afterwards
+    (see qunli-bot's AGENTS.md).
+  - One title plus one line, no dialog: a click runs the argv stored in the notification (`-o` → `open`,
+    `-r` → `kitty-run`) and the app exits. The old `liangyu.app` showed the full text in a dialog, which
+    needed a switch to a regular app and felt slow.
+  - `-k`: the request id is `source/key`; a new notification with the same id replaces the old one.
+  - `kitty-run` opens a tab in the running kitty through `/tmp/kitty-auto-<pid>`; that needs
+    `allow_remote_control socket-only` and `listen_on` in `kitty.conf` (restart kitty after changing
+    `listen_on`). Without a live socket it starts another kitty. `pgrep` cannot see kitty's main process, so
+    it checks `ps -axo args=`.
+  - `install.sh` compiles on the Mac itself (`swiftc -target $(uname -m)-apple-macos11`), so it works on
+    Intel too; a copied `.app` does not. Without `-target` the minimum macOS is the build machine's.
+  - Notification Center caches the icon per bundle id: if it shows blank after an icon change, change
+    `CFBundleIdentifier`. The first notification asks for permission.
+  - `osascript`'s `display notification` is filed under Script Editor, so clicking it opens Script Editor.
+  - Check: `AUTO_NOTIFY_DRY=1 notify -g t -k k -r 'echo hi' title body` prints the JSON;
+    `notify -g test -k t -r 'echo ok' test click-me`, then click it.
 
 ## Windows scripts
 

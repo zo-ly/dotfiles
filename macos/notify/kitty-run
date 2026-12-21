@@ -1,0 +1,23 @@
+#!/bin/zsh
+# kitty-run <command>: run a command in a new kitty tab (in ~/workspace; the tab stays in a shell afterwards).
+# If kitty is running with remote control (listen_on in kitty.conf), add a tab to its current window;
+# otherwise start kitty. AutoFlow.app calls this when a notification is clicked, with launchd's
+# environment, so it sets PATH itself.
+export PATH=$HOME/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin
+[[ -n ${1:-} ]] || { print -u2 "usage: kitty-run <command>"; exit 2 }
+K=/Applications/kitty.app/Contents/MacOS
+sh=(/bin/zsh -lic "$1; exec zsh -l")
+
+# listen_on unix:/tmp/kitty-auto-{kitty_pid}: one socket per kitty process; the file can outlive the process
+for s in /tmp/kitty-auto-*(N=); do
+  kill -0 ${s##*-} 2>/dev/null || continue
+  if $K/kitten @ --to unix:$s launch --type=tab --cwd=$HOME/workspace --tab-title=$1 $sh >/dev/null 2>&1; then
+    open -a kitty
+    exit 0
+  fi
+done
+# No usable socket: kitty is not running, or was started before listen_on was added
+if ps -axo args= | grep -qx "$K/kitty\( .*\)\{0,1\}"; then   # pgrep does not see kitty's main process (tested)
+  exec open -na kitty --args --directory=$HOME/workspace $sh
+fi
+exec open -a kitty --args --directory=$HOME/workspace $sh
