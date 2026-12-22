@@ -9,6 +9,12 @@ alias cx="codex"
 alias cc="claude"
 cw() { (cd ~/workspace && claude agents --cwd ~/workspace --add-dir ~/workspace "$@") }
 alias gof="onefetch"
+# 3.x renamed --no-color-palette; the Intel Mac is pinned to 2.20 (config.intel.toml)
+onefetch() {
+  local flag=--no-color-blocks
+  [[ $MISE_ENV == *intel* ]] && flag=--no-color-palette
+  command onefetch $flag "$@"
+}
 alias glr="git pull --rebase"
 alias myip="ipconfig getifaddr en0"
 alias cfonts="system_profiler SPFontsDataType >> fonts.txt"
