@@ -102,11 +102,17 @@ gbD() { __gbr_delete -D "$@"; }
 ## autosuggest
 bindkey '^[[Z' autosuggest-accept  # shift+tab
 
-# kitty-only: ssh via kitten (ships terminfo), restore keyboard protocol after Claude Code exits
-if [[ $TERM == xterm-kitty ]]; then
-  alias ssh="kitten ssh"
-  claude() {
-    command claude "$@"
-    printf '\e[<100u' >/dev/tty
-  }
-fi
+# kitty-only: ssh via kitten (ships terminfo)
+[[ $TERM == xterm-kitty ]] && alias ssh="kitten ssh"
+
+# Only sessions started under ~/workspace may enter agent view (left arrow, /bg, --bg).
+# leftArrowOpensAgents is global-only, so it can't be scoped to a directory.
+claude() {
+  local -a off
+  [[ $PWD/ == $HOME/workspace/* ]] || off=(CLAUDE_CODE_DISABLE_AGENT_VIEW=1)
+  env $off claude "$@"
+  local rc=$?
+  # restore kitty's keyboard protocol after Claude Code exits
+  [[ $TERM == xterm-kitty ]] && printf '\e[<100u' >/dev/tty
+  return $rc
+}
